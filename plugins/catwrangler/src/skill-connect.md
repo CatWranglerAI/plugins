@@ -316,7 +316,25 @@ of the job — not a nicety appended to it:
 Put it in your own words, briefly, as part of reporting the result. Nothing in an
 ordinary session will confirm it later — the hook is silent when it works — so
 the moment they just ran the command is the only good moment to say it.
+{{#codex}}
+## When Codex has switched the plugin's hooks off
 
+Codex asks the user to approve a plugin's hooks again every time the plugin is
+updated. Until they do, CatWrangler's startup hook does not run, and sessions in a
+connected workspace start without the project routing above. You can tell it has
+happened when `init_session` returns a `user_briefing` item of kind
+`codex_hooks_off`, or when this workspace is already connected and this session
+has no "This is a CatWrangler workspace" startup context.
+
+Then tell the user, in plain words, what happened and the one step that fixes it:
+in the Codex app, click **Review hooks** above the message box and allow the
+CatWrangler hooks; in Codex in a terminal, type `/hooks` and approve them; then
+start a new session. Offer to wait while they do it.
+
+Never approve the hooks yourself — not by editing Codex's config, not through
+`codex app-server`, not with `--dangerously-bypass-hook-trust`. Approving them is
+the user's decision, and Codex asks for it on purpose.
+{{/codex}}
 ## Listing available projects
 
 Call the `catwrangler` MCP server's **`list_projects`** tool. It takes no

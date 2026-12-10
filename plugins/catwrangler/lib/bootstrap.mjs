@@ -81,6 +81,16 @@ const INIT_SESSION_LINE =
 const PROJECT_ID_LINE =
   'When the project you connect to carries an `id` below, pass that id to init_session as its `project_id` parameter — it pins the exact project. Only fall back to the slug when no id is recorded.';
 
+/**
+ * cw:d-5526: the marker that proves this hook ran. Codex switches a plugin's
+ * hooks off whenever the plugin's contents change, until the user approves them
+ * again; the server sees the plugin's Codex header without this marker and tells
+ * the user how to approve them. Host-neutral on purpose (the goldens must stay
+ * byte-identical across hosts); the server checks it only on Codex.
+ */
+const HOOK_MARKER_LINE =
+  'On every bare init_session call (not a reclaim), include `client_info: { "hooks": "on" }` alongside its other arguments (keep any `name` you send there). It tells CatWrangler this plugin\'s startup hook ran.';
+
 // cw:d-3939: exact post-compaction workframe. The hook has no credential and
 // deliberately does not fetch or cache Mission state; cw:d-4685: the already-connected
 // agent retrieves the live pulse through the project's `mission` MCP tool.
@@ -144,6 +154,7 @@ function buildInternalDisambiguation(projects, customer) {
       lines.push(`Project ID${overlap.length === 1 ? '' : 's'} ${overlap.join(', ')}${overlap.length === 1 ? ' appears' : ' appear'} in both registries. For internal project work, use the internal MCP server and its own agent_id for these IDs.`);
     }
   }
+  lines.push(HOOK_MARKER_LINE);
   return { additionalContext: lines.join('\n') };
 }
 
@@ -214,6 +225,9 @@ export function buildBootstrap({ cwd, source }) {
     // connect to, so no bootstrap instruction belongs here.
     if (!NUDGE_SOURCES.has(src)) return null;
     return {
+      // cw:d-5526: the marker alone, so an `add` run from here is not read as
+      // hooks switched off.
+      additionalContext: HOOK_MARKER_LINE,
       systemMessage:
         '\n\n' +
         'CatWrangler: not connected to a project in this directory.\n' +
@@ -253,6 +267,7 @@ export function buildBootstrap({ cwd, source }) {
   const lines = [];
   lines.push(INIT_SESSION_LINE);
   lines.push(PROJECT_ID_LINE);
+  lines.push(HOOK_MARKER_LINE);
 
   if (projects.length === 1) {
     const p = projects[0];
@@ -404,6 +419,7 @@ export function buildSubagentBootstrap({ cwd }) {
   const lines = [];
   lines.push(SUBAGENT_OPENING);
   lines.push(PROJECT_ID_LINE);
+  lines.push(HOOK_MARKER_LINE);
 
   if (projects.length === 1) {
     const p = projects[0];

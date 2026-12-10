@@ -115,9 +115,12 @@ the same schema twice, differing only in the `const` pinning `hookEventName` —
 which is why the shared wrapper takes the event name as an argument rather than
 assuming it.
 
-Codex also asks once before running a plugin's hooks, and again after the hook
-config changes; until it is accepted the hook does not run. `codex exec` skips an
-unaccepted hook rather than prompting, so accept it in an interactive session.
+Codex also asks once before running a plugin's hooks, and again whenever the
+plugin's contents change — so after every plugin update; until it is accepted the
+hook does not run. `codex exec` skips an unaccepted hook rather than prompting, so
+accept it in an interactive session. CatWrangler never accepts it for you: when a
+Codex session starts without the hook, `init_session` tells you so and names the
+step below.
 
 ## Install
 
@@ -156,6 +159,13 @@ codex plugin add catwrangler@catwrangler
 Start a new session before using the bundled skill or tools — Codex does not
 hot-reload plugins, and hook subprocesses use the environment captured for that
 session.
+
+**After every update (Codex).** Codex switches a plugin's hooks off whenever the
+plugin changes, until you approve them again, and without them your sessions
+start without CatWrangler's project routing. Approve them once per update: in the
+Codex app, click **Review hooks** above the message box and allow the CatWrangler
+hooks; in Codex in a terminal, type `/hooks` and approve them. Then start a new
+session. If you miss it, the next session's CatWrangler startup briefing tells you.
 
 If a new session reports no compatible runtime and Node 18+ is already installed,
 check whether the non-interactive login profile can find it too:
